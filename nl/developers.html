@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nl-NL"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring App Store</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.SPRING_ROOT="../";window.SPRING_LANG="nl";window.SPRING_PAGE="developers";</script>
+</head><body>
+<nav id="gnav"></nav>
+<div class="pnav" id="pnav"></div>
+<main class="dev">
+<section class="box" id="gate"><div class="in"><h1 data-i18n="dv.gateH"></h1>
+  <p class="sub" data-i18n="dv.gateP"></p>
+  <a class="pill big" href="signin.html?next=developers.html" data-i18n="dv.gateBtn"></a></div></section>
+<div id="dash" hidden>
+  <section class="box"><header><span id="hello"></span></header>
+  <div class="in">
+    <h1 id="formTitle" data-i18n="dv.formNew"></h1>
+    <p class="sub" data-i18n="dv.sub"></p>
+    <form class="form" id="appForm">
+      <div><label for="name" data-i18n="dv.name"></label><input type="text" id="name" required maxlength="60"></div>
+      <div><label for="category" data-i18n="dv.category"></label><select id="category"></select></div>
+      <div class="full"><label for="tagline" data-i18n="dv.tagline"></label><input type="text" id="tagline" maxlength="100"></div>
+      <div class="full"><label for="description" data-i18n="dv.description"></label><textarea id="description"></textarea></div>
+      <div><label for="version" data-i18n="dv.version"></label><input type="text" id="version" required value="1.0" maxlength="20"></div>
+      <div><label for="requirements" data-i18n="dv.req"></label><input type="text" id="requirements" data-i18n-ph="dv.reqPh"></div>
+      <div class="full"><label for="whatsNew" data-i18n="dv.whatsNew"></label><textarea id="whatsNew" style="min-height:60px"></textarea></div>
+      <div class="full"><label data-i18n="dv.file"></label>
+        <div class="tabs"><button type="button" class="on" data-m="upload" data-i18n="dv.upload"></button><button type="button" data-m="link" data-i18n="dv.link"></button></div>
+        <div id="mUpload"><div class="drop" id="drop" tabindex="0" role="button"><b id="dropT" data-i18n="dv.drop"></b><br><span id="dropS" data-i18n="dv.dropS"></span><input type="file" id="sapp" accept=".sapp" hidden></div>
+          <div class="hint" data-i18n="dv.limit"></div></div>
+        <div id="mLink" hidden><input type="url" id="extUrl" placeholder="https://…/app.sapp"><div class="hint" data-i18n="dv.extNote"></div></div></div>
+      <div><label for="icon" data-i18n="dv.icon"></label><input type="file" id="icon" accept="image/*"></div>
+      <div><label for="shots" data-i18n="dv.shots"></label><input type="file" id="shots" accept="image/*" multiple></div>
+      <div class="full"><button class="pill big" type="submit" id="submitBtn" data-i18n="dv.submit"></button> <button class="pill gray big" type="button" id="cancelEdit" hidden data-i18n="dv.cancel"></button></div>
+    </form>
+    <div id="appMsg"></div>
+  </div></section>
+  <section class="box"><header><span data-i18n="dv.yourApps"></span> <span id="count" class="note"></span></header><div class="in" style="padding:0" id="mine"></div></section>
+</div>
+<section class="box" id="guide"><header data-i18n="gd.h"></header><div class="in"><ol class="steps" id="steps"></ol></div></section>
+</main>
+<div id="footer"></div>
+<script src="../config.js"></script><script src="../js/i18n.js"></script><script src="../js/lang/nl.js"></script><script src="../js/backend.js"></script><script src="../js/store.js"></script>
+<script src="../js/developers.js"></script>
+</body></html>
