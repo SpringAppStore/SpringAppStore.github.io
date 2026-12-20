@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring App Store</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.SPRING_ROOT="../";window.SPRING_LANG="tw";window.SPRING_PAGE="index";</script>
+</head><body>
+<nav id="gnav"></nav>
+<div class="pnav" id="pnav"></div>
+<main class="page">
+  <section class="intro">
+    <h1><span data-i18n="idx.h1a"></span><br><span data-i18n="idx.h1b"></span></h1>
+    <p data-i18n="idx.p"></p>
+    <a class="lm" href="#categories" data-i18n="idx.learn"></a>
+  </section>
+  <img class="bnr" src="../assets/orig/hero-banner.jpg" alt="">
+  <section class="cards" id="categories"></section>
+  <section class="tops" id="topsec" hidden>
+    <div class="th"><h2 data-i18n="idx.tops"></h2><a class="more-l" href="#all" data-i18n="idx.visit"></a></div>
+    <div class="cols3" id="tops"></div>
+  </section>
+  <section class="allapps" id="all" hidden>
+    <div class="tools"><h2 id="ctitle"></h2>
+      <span><select class="sel" id="catSel" aria-label="Category"></select> <select class="sel" id="sort" aria-label="Sort"><option value="new" data-i18n="idx.sortNew"></option><option value="az" data-i18n="idx.sortAz"></option></select></span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<section class="band">
+  <div class="l0"><img src="../assets/logo.png" alt=""><b data-i18n="band.l0b"></b><span data-i18n="band.l0s"></span></div>
+  <div><img class="bi" src="../assets/logo.png" alt=""><h3 data-i18n="band.1h"></h3><p data-i18n="band.1p"></p><a class="more-l" href="signin.html" data-i18n="band.1l"></a></div>
+  <div><img class="bi" src="../assets/orig/ico-publish.png" alt=""><h3 data-i18n="band.2h"></h3><p data-i18n="band.2p"></p><a class="more-l" href="developers.html" data-i18n="band.2l"></a></div>
+  <div><img class="bi" src="../assets/orig/ico-help.png" alt=""><h3 data-i18n="band.3h"></h3><p data-i18n="band.3p"></p><a class="more-l" href="developers.html#guide" data-i18n="band.3l"></a></div>
+  <div><img class="bi" src="../assets/logo.png" alt=""><h3 data-i18n="band.4h"></h3><p data-i18n="band.4p"></p><a class="more-l" id="launcher" href="developers.html#guide" data-i18n="band.4l"></a></div>
+</section>
+<div id="footer"></div>
+<script src="../config.js"></script><script src="../js/i18n.js"></script><script src="../js/lang/zht.js"></script><script src="../js/backend.js"></script><script src="../js/store.js"></script>
+<script>
+let APPS=[], cat=QS().get('cat'), sort='new';
+renderChrome('store'); document.title=t('idx.title');
+if (SP.cfg.launcherUrl) $('#launcher').href = SP.cfg.launcherUrl;
+const inCat=a=>!cat||(cat==='Apps by Spring'?/spring/i.test(a.developer||''):a.category===cat);
+function topList(title,list,link){
+  if(!list.length) return '';
+  return `<div class="tl"><h4>${title}</h4><ol>${list.slice(0,5).map((a,i)=>`<li><span class="n">${i+1}.</span><a href="app.html?id=${encodeURIComponent(a.id)}" aria-label="${esc(a.name)}">${iconHtml(a,48)}</a><span class="t"><a class="nm" href="app.html?id=${encodeURIComponent(a.id)}">${esc(a.name)}</a><span>${esc(catName(a.category||''))}</span><a class="more-l" href="${esc(downloadUrl(a))}" download>${t('dl')}</a></span></li>`).join('')}</ol><a class="more-l" href="${link}">${t('idx.viewall')}</a></div>`;
+}
+function draw(){
+  const list=APPS.filter(inCat);
+  if(sort==='az') list.sort((a,b)=>a.name.localeCompare(b.name));
+  $('#all').hidden = !APPS.length && !cat;
+  $('#ctitle').textContent = cat ? catName(cat) : t('idx.all');
+  $('#catSel').value = cat||'';
+  $('#grid').innerHTML = list.length ? list.map(appRow).join('') : `<div class="empty">${t('idx.empty')} <a href="developers.html">${t('idx.publish')}</a></div>`;
+}
+(async()=>{
+  APPS = await loadApps();
+  $('#categories').innerHTML = CARDS.map(c=>`<a class="cardx" href="?cat=${encodeURIComponent(c[0])}#all" data-c="${esc(c[0])}"><img src="${ROOT}${c[1]}" alt=""><h3>${esc(catName(c[0]))}</h3>${esc(t('blurb.'+c[0]))} <span class="lm">${t('learn')}</span></a>`).join('');
+  $$('#categories a').forEach(a=>a.onclick=e=>{e.preventDefault();cat=a.dataset.c;draw();document.getElementById('all').scrollIntoView({behavior:'smooth'});});
+  $('#topsec').hidden = !APPS.length;
+  const games=APPS.filter(a=>a.category==='Games'), others=APPS.filter(a=>a.category!=='Games');
+  $('#tops').innerHTML = topList(t('idx.new'),APPS,'#all')+topList(t('idx.games'),games,'?cat=Games#all')+topList(t('idx.more'),others,'#all');
+  $('#catSel').innerHTML = `<option value="">${t('idx.allcat')}</option>`+['Apps by Spring',...CATEGORIES.map(c=>c[0])].map(n=>`<option value="${esc(n)}">${esc(catName(n))}</option>`).join('');
+  $('#catSel').onchange=e=>{cat=e.target.value||null;draw()};
+  $('#sort').onchange=e=>{sort=e.target.value;draw()};
+  draw();
+})();
+</script></body></html>
