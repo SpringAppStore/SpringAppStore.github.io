@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring App Store</title>
+<link rel="icon" type="image/png" href="{{R}}assets/favicon-32.png"><link rel="apple-touch-icon" href="{{R}}assets/apple-touch-icon.png">
+<link rel="stylesheet" href="{{R}}css/style.css">
+<script>window.SPRING_ROOT="{{R}}";window.SPRING_LANG="{{L}}";window.SPRING_PAGE="signin";</script>
+</head><body>
+<nav id="gnav"></nav>
+<div class="pnav" id="pnav"></div>
+<main class="dev auth" id="main">
+  <section class="box"><div class="in">
+    <div class="idmark"><img src="{{R}}assets/logo.png" alt=""></div>
+    <h1 id="title" data-i18n="si.h"></h1>
+    <p class="sub" id="sub" data-i18n="si.sub"></p>
+    <div class="tabs wide" id="tabs" role="tablist"><button type="button" class="on" data-m="in" data-i18n="si.tabIn"></button><button type="button" data-m="up" data-i18n="si.tabUp"></button></div>
+    <form class="form" id="fIn" autocomplete="on">
+      <div><label for="e1" data-i18n="si.email"></label><input type="text" id="e1" required autocomplete="username" inputmode="email"></div>
+      <div><label for="p1" data-i18n="si.pw"></label><input type="password" id="p1" required autocomplete="current-password"></div>
+      <div><button class="pill big" type="submit" style="width:100%" data-i18n="si.tabIn"></button></div>
+      <div class="links"><a href="#" id="forgot" data-i18n="si.forgot"></a></div>
+    </form>
+    <form class="form" id="fUp" hidden autocomplete="on">
+      <div><label for="n2" data-i18n="si.name"></label><input type="text" id="n2" required maxlength="40" autocomplete="nickname"></div>
+      <div><label for="e2" data-i18n="si.emailUp"></label><input type="text" id="e2" required autocomplete="email" inputmode="email"></div>
+      <div><label for="p2" data-i18n="si.pwUp"></label><input type="password" id="p2" required minlength="8" autocomplete="new-password"></div>
+      <div><button class="pill big" type="submit" style="width:100%" data-i18n="si.tabUp"></button></div>
+    </form>
+    <form class="form" id="fForgot" hidden>
+      <div><label for="e3" data-i18n="si.email"></label><input type="text" id="e3" required inputmode="email"></div>
+      <div><button class="pill big" type="submit" style="width:100%" data-i18n="si.send"></button></div>
+      <div class="links"><a href="#" id="back1" data-i18n="si.back"></a></div>
+    </form>
+    <form class="form" id="fReset" hidden>
+      <div><label for="p4" data-i18n="si.newpw"></label><input type="password" id="p4" required minlength="8" autocomplete="new-password"></div>
+      <div><button class="pill big" type="submit" style="width:100%" data-i18n="si.save"></button></div>
+    </form>
+    <div id="msg"></div><div id="signed" hidden></div>
+  </div></section>
+</main>
+<div id="footer"></div>
+<script src="{{R}}config.js"></script><script src="{{R}}js/i18n.js"></script>{{LANGJS}}<script src="{{R}}js/backend.js"></script><script src="{{R}}js/store.js"></script>
+<script>
+renderChrome('sup'); document.title=t('si.title');
+const show=(ty,h)=>$('#msg').innerHTML=h?`<div class="msg ${ty}">${h}</div>`:'';
+const next=()=>QS().get('next')||'developers.html';
+function view(v){ ['fIn','fUp','fForgot','fReset'].forEach(f=>$('#'+f).hidden=f!==v); $('#tabs').hidden=!(v==='fIn'||v==='fUp'); $$('#tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='in')===(v==='fIn'))); show('',''); }
+$$('#tabs button').forEach(b=>b.onclick=()=>view(b.dataset.m==='in'?'fIn':'fUp'));
+$('#forgot').onclick=e=>{e.preventDefault();view('fForgot');$('#title').textContent=t('si.reset');};
+$('#back1').onclick=e=>{e.preventDefault();view('fIn');$('#title').textContent=t('si.h');};
+const busy=async(btn,fn)=>{btn.disabled=true;try{await fn()}catch(err){show('err',esc(err.message||String(err)))}finally{btn.disabled=false}};
+$('#fIn').onsubmit=e=>{e.preventDefault();busy(e.submitter||$('#fIn button'),async()=>{await SP.signIn($('#e1').value,$('#p1').value);go(next())})};
+$('#fUp').onsubmit=e=>{e.preventDefault();busy(e.submitter||$('#fUp button'),async()=>{
+  const r=await SP.signUp({email:$('#e2').value,password:$('#p2').value,name:$('#n2').value});
+  if(r.needsConfirmation){view('fIn');show('ok',t('si.checkMail'));} else go(next());})};
+$('#fForgot').onsubmit=e=>{e.preventDefault();busy(e.submitter||$('#fForgot button'),async()=>{await SP.resetPassword($('#e3').value);show('ok',SP.mode==='demo'?t('si.resetDemo'):t('si.resetSent'))})};
+$('#fReset').onsubmit=e=>{e.preventDefault();busy(e.submitter||$('#fReset button'),async()=>{await SP.updatePassword($('#p4').value);show('ok',t('si.pwUpd'));setTimeout(()=>go('developers.html'),900)})};
+SP.ready.then(()=>{
+  if (SP.authEvent==='recovery'){ view('fReset'); $('#title').textContent=t('si.chooseNew'); $('#sub').textContent=''; return; }
+  if (SP.authEvent==='signup'){ show('ok',t('si.confirmed')); }
+  if (SP.user){ ['fIn','fUp','fForgot','fReset'].forEach(f=>$('#'+f).hidden=true); $('#tabs').hidden=true; $('#title').textContent=t('si.signed'); $('#sub').textContent='';
+    $('#signed').hidden=false; $('#signed').innerHTML=`<p style="text-align:center">${t('si.signedAs',{n:'<b>'+esc(SP.user.name)+'</b>'})}<br><span class="note">${esc(SP.user.email)}</span></p><p style="text-align:center"><a class="pill big" href="developers.html">${t('si.dash')}</a></p>`; }
+});
+</script></body></html>
