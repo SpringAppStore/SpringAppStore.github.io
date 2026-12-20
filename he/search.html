@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he-IL" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring App Store</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.SPRING_ROOT="../";window.SPRING_LANG="he";window.SPRING_PAGE="search";</script>
+</head><body>
+<nav id="gnav"></nav>
+<div class="pnav" id="pnav"></div>
+<main class="page searchpage">
+  <section class="sbox">
+    <h1 data-i18n="se.h"></h1>
+    <form id="sform" role="search" action="search.html"><input type="search" id="sq" name="q" autocomplete="off" data-i18n-ph="search.ph" data-i18n-aria="search.aria"><button class="pill big" type="submit" data-i18n="se.btn"></button></form>
+    <p class="scount" id="scount"></p>
+  </section>
+  <section class="allapps" style="padding-top:0"><div class="grid" id="grid"></div>
+    <div id="cats" hidden><h2 class="sec2" data-i18n="se.cats"></h2><div class="chips" id="chips"></div></div></section>
+</main>
+<div id="footer"></div>
+<script src="../config.js"></script><script src="../js/i18n.js"></script><script src="../js/lang/he.js"></script><script src="../js/backend.js"></script><script src="../js/store.js"></script>
+<script>
+let APPS=[], q=(QS().get('q')||'').trim();
+renderChrome('store',{q}); $('#sq').value=q;
+window.onSearch=(v,submit)=>{ q=(v||'').trim(); $('#sq').value=q; draw(); try{ history.replaceState(null,'',location.pathname+(q?'?q='+encodeURIComponent(q):'')); }catch(e){} };
+$('#sform').addEventListener('submit',e=>{e.preventDefault();window.onSearch($('#sq').value,true)});
+$('#sq').addEventListener('input',e=>window.onSearch(e.target.value));
+function draw(){
+  document.title=(q?q+' – ':'')+t('se.title');
+  if(!q){ $('#scount').textContent=t('se.hint'); $('#grid').innerHTML=''; $('#cats').hidden=false; return; }
+  const list=matchApps(APPS,q);
+  $('#scount').textContent = list.length===0 ? t('se.none',{q}) : list.length===1 ? t('se.one',{q}) : t('se.many',{n:list.length,q});
+  $('#grid').innerHTML = list.map(appRow).join('');
+  $('#cats').hidden = list.length>0;
+}
+(async()=>{ APPS=await loadApps();
+  $('#chips').innerHTML=CARDS.map(c=>`<a class="chip" href="index.html?cat=${encodeURIComponent(c[0])}#all">${esc(catName(c[0]))}</a>`).join('');
+  draw(); $('#sq').focus(); })();
+</script></body></html>
