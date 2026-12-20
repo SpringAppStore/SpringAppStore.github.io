@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="sk-SK"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring App Store</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.SPRING_ROOT="../";window.SPRING_LANG="sk";window.SPRING_PAGE="app";</script>
+</head><body>
+<nav id="gnav"></nav>
+<div class="pnav" id="pnav"></div>
+<section class="promo">
+  <div class="pl"><img class="lg" src="../assets/logo.png" alt="">
+    <div><h2 data-i18n="ap.promoH"></h2><p id="promoTxt" data-i18n="ap.promoP"></p></div></div>
+  <div class="pr"><b><img src="../assets/logo.png" alt="">Spring Launcher</b><a class="dlbtn" id="promoDl" href="developers.html#guide" aria-label="Free Download"><img src="../assets/orig/free-download.png" width="182" height="36" alt="Free Download"></a></div>
+</section>
+<main class="dpage" id="detail"><p data-i18n="ap.loading"></p></main>
+<div id="footer"></div>
+<script src="../config.js"></script><script src="../js/i18n.js"></script><script src="../js/lang/sk.js"></script><script src="../js/backend.js"></script><script src="../js/store.js"></script>
+<script>
+renderChrome('store');
+if (SP.cfg.launcherUrl) $('#promoDl').href = SP.cfg.launcherUrl;
+(async()=>{
+  const id=QS().get('id');
+  const apps=await loadApps(); const a=apps.find(x=>x.id===id);
+  if(!a){ $('#detail').innerHTML=`<h1>${t('ap.nf')}</h1><p><a href="index.html">${t('ap.back')}</a></p>`; document.title=t('ap.nf'); return; }
+  document.title=a.name+' – Spring App Store';
+  const dev=a.developer||t('ap.unknown');
+  $('#promoTxt').textContent=t('ap.promoPN',{n:a.name,d:dev});
+  const url=downloadUrl(a), direct=directLink(a);
+  const others=apps.filter(x=>x.developer===a.developer && x.id!==a.id).slice(0,4);
+  $('#detail').innerHTML=`
+    <div class="top"><div><h1>${esc(a.name)}</h1><div class="by">${t('ap.by',{d:esc(dev)})}</div><div class="open">${t('ap.open')}</div></div>
+      <a class="more-l" href="index.html?cat=${encodeURIComponent('Apps by Spring')}#all" style="font-weight:600;font-size:12px">${t('ap.vm')}</a></div>
+    <div class="dgrid"><div>
+      ${iconHtml(a,170)}
+      <p style="margin:12px 0 0"><a class="pill" href="${esc(url)}" download="${esc(a.fileName||'')}">${t('ap.dlsapp')}</a></p>
+      <div class="meta"><b>${t('ap.free')}</b>${t('ap.cat')}: <a href="index.html?cat=${encodeURIComponent(a.category||'')}#all">${esc(catName(a.category||'Other'))}</a><br>${t('ap.upd')}: ${fmtDate(a.updated)}<br>${t('ap.ver')}: ${esc(a.version||'—')}<br>${t('ap.size')}: ${fmtSize(a.size)}<br>${t('ap.fmt')}: .sapp<br>${t('ap.seller')}: ${esc(dev)}<br>
+      <b style="margin-top:12px">${t('ap.req')}:</b>${esc(a.requirements||t('ap.reqdef'))}</div></div>
+    <div>
+      <div class="dsec"><h3>${t('ap.desc')}</h3>${esc(a.description||a.tagline||'')}</div>
+      <div class="direct"><b>${t('ap.direct')}</b><code id="dl">${esc(direct)}</code><button class="pill gray" id="copy">${t('ap.copy')}</button></div>
+      ${a.whatsNew?`<div class="dsec"><h3>${t('ap.new',{v:esc(a.version||'')})}</h3>${esc(a.whatsNew)}</div>`:''}
+      ${(a.screenshots&&a.screenshots.filter(Boolean).length)?`<div class="scr"><h3>${t('ap.shots')}</h3><div class="shots">${a.screenshots.filter(Boolean).map(s=>`<img src="${esc(absUrl(s))}" alt="${esc(t('ap.shotAlt',{n:a.name}))}" loading="lazy">`).join('')}</div></div>`:''}
+      ${others.length?`<h3 style="margin-top:24px;font:600 17px 'Lucida Grande',Helvetica,Arial,sans-serif;color:#555">${t('ap.moreFrom',{d:esc(a.developer)})}</h3><div class="grid more">${others.map(appRow).join('')}</div>`:''}
+    </div></div>`;
+  $('#copy').onclick=async e=>{ try{ await navigator.clipboard.writeText(direct); e.target.textContent=t('ap.copied'); }catch(_){ const r=document.createRange(); r.selectNodeContents($('#dl')); getSelection().removeAllRanges(); getSelection().addRange(r); e.target.textContent=t('ap.press'); } setTimeout(()=>e.target.textContent=t('ap.copy'),1800); };
+})();
+</script></body></html>
