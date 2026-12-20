@@ -1,0 +1,49 @@
+name: Deploy Spring App Store
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:                 # manual run, also used by the "Deploy now" button in the reviewer page
+  repository_dispatch:
+    types: [app-approved]            # optional: call this from a Supabase database webhook
+  schedule:
+    - cron: "*/15 * * * *"           # picks up newly approved apps within 15 minutes
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate language folders
+        run: python scripts/gen_langs.py
+      - name: Build site (static files + approved apps)
+        run: python scripts/build_site.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
