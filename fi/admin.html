@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fi-FI"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring App Store</title>
+<link rel="icon" type="image/png" href="../assets/favicon-32.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script>window.SPRING_ROOT="../";window.SPRING_LANG="fi";window.SPRING_PAGE="admin";</script>
+</head><body>
+<nav id="gnav"></nav>
+<div class="pnav" id="pnav"></div>
+<main class="dev">
+<section class="box" id="gate"><div class="in"><h1 data-i18n="ad.h"></h1><p class="sub" id="gateMsg" data-i18n="ad.gate"></p>
+  <a class="pill big" href="signin.html?next=admin.html" data-i18n="pn.signin"></a></div></section>
+<div id="panel" hidden>
+  <section class="box"><header><span data-i18n="ad.queue"></span> <span class="note" id="who"></span></header><div class="in" style="padding:14px 18px 6px">
+    <div class="stats" id="stats"></div>
+    <div class="tabs" id="tabs"><button class="on" data-s="pending" data-i18n="ad.pending"></button><button data-s="approved" data-i18n="ad.approved"></button><button data-s="rejected" data-i18n="ad.rejected"></button><button data-s="all" data-i18n="ad.all"></button></div></div>
+    <div id="list"></div><div id="msg" style="padding:0 18px 14px"></div></section>
+  <section class="box"><header data-i18n="ad.deployH"></header><div class="in">
+    <p class="sub" style="margin-bottom:10px" data-i18n="ad.deployInfo"></p>
+    <form class="form" id="dForm">
+      <div><label for="gho" data-i18n="ad.owner"></label><input type="text" id="gho"></div>
+      <div><label for="ghr" data-i18n="ad.repo"></label><input type="text" id="ghr"></div>
+      <div class="full"><label for="ght" data-i18n="ad.token"></label><input type="password" id="ght" autocomplete="off"></div>
+      <div class="full"><button class="pill" type="submit" data-i18n="ad.saveDeploy"></button></div>
+    </form><div id="dMsg"></div>
+  </div></section>
+</div>
+</main>
+<div id="footer"></div>
+<script src="../config.js"></script><script src="../js/i18n.js"></script><script src="../js/lang/fi.js"></script><script src="../js/backend.js"></script><script src="../js/store.js"></script>
+<script src="../js/admin.js"></script>
+</body></html>
